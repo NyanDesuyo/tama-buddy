@@ -7,9 +7,6 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Small rewards and clear growth progress; no additional assets. */
-.summary-section{margin-top:28px;padding:22px;background:var(--card,#fffdf6);border:1px solid var(--line);border-radius:14px}
-.summary-section .section-heading{gap:16px;flex-wrap:wrap}.summary-section p{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
-#summary-status{color:var(--muted)}#summary-status[data-error=true]{color:#9d4d40}#pet-summary{font-size:16px;color:var(--ink);margin-bottom:0}
 /* Care props share the character's coordinates and follow its movement. */
 .care-effects{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .care-prop{display:none;transform-box:fill-box;transform-origin:center}

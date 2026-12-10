@@ -1,7 +1,6 @@
 mod api;
 mod backend;
 mod client;
-mod ollama;
 mod pet;
 mod store;
 mod ui;

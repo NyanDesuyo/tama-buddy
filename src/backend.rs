@@ -1,5 +1,5 @@
 use crate::{
-    api::{CareRequest, ErrorResponse, HatchRequest, Snapshot, StatusSummary},
+    api::{CareRequest, ErrorResponse, HatchRequest, Snapshot},
     now,
     store::Store,
 };
@@ -22,8 +22,6 @@ use tokio::sync::watch;
 #[derive(Clone)]
 struct SharedStore {
     store: Arc<Mutex<Store>>,
-    dialogue: crate::ollama::Dialogue,
-    summary_gate: Arc<tokio::sync::Semaphore>,
 }
 struct ApiError(StatusCode, String);
 impl IntoResponse for ApiError {
@@ -133,36 +131,6 @@ async fn care(
     .map(Json)
 }
 
-async fn summarize(State(state): State<SharedStore>) -> Result<Json<StatusSummary>, ApiError> {
-    let _permit = state.summary_gate.try_acquire().map_err(|_| {
-        ApiError(
-            StatusCode::TOO_MANY_REQUESTS,
-            "Your buddy is already thinking. Try again shortly.".into(),
-        )
-    })?;
-    let (pet, time) = with_store(state.clone(), |store| {
-        let time = now();
-        let pet = store
-            .refresh(time)
-            .map_err(ApiError::internal)?
-            .0
-            .ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Hatch a buddy first.".into()))?;
-        if !pet.alive() {
-            return Err(ApiError(
-                StatusCode::CONFLICT,
-                "Your buddy has passed away. Hatch a new egg first.".into(),
-            ));
-        }
-        Ok((pet, time))
-    })
-    .await?;
-    // Release the SQLite lock before waiting for the model. Care stays available.
-    state.dialogue.summarize(&pet, time).await.map(Json).map_err(|error| {
-        eprintln!("Ollama summary failed: {error:#}");
-        ApiError(StatusCode::BAD_GATEWAY,
-            "Could not get a response from Ollama. Check that Ollama is running and the configured model is installed.".into())
-    })
-}
 fn router(state: SharedStore) -> Router {
     Router::new()
         .route("/", get(crate::web::index))
@@ -172,7 +140,6 @@ fn router(state: SharedStore) -> Router {
         .route("/health", get(|| async { Json("ok") }))
         .route("/api/pet", get(status).post(hatch))
         .route("/api/pet/actions", axum::routing::post(care))
-        .route("/api/pet/summary", axum::routing::post(summarize))
         .fallback(|| async { ApiError(StatusCode::NOT_FOUND, "Unknown API route.".into()) })
         .layer(DefaultBodyLimit::max(4096))
         .with_state(state)
@@ -182,8 +149,6 @@ fn router(state: SharedStore) -> Router {
 pub async fn run(path: &Path, address: SocketAddr) -> Result<()> {
     let state = SharedStore {
         store: Arc::new(Mutex::new(Store::open(path)?)),
-        dialogue: crate::ollama::Dialogue::from_env()?,
-        summary_gate: Arc::new(tokio::sync::Semaphore::new(1)),
     };
     // Catch up once before serving requests, then keep advancing without a TUI.
     with_store(state.clone(), |s| {
