@@ -8,6 +8,8 @@ pub struct Snapshot {
     pub events: Vec<String>,
     pub message: Option<String>,
     pub server_time: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_applied: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize)]

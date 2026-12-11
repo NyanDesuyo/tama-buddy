@@ -19,7 +19,7 @@ pub struct Pet {
     pub died_at: Option<i64>,
 }
 
-#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Action {
     Feed,
@@ -27,6 +27,28 @@ pub enum Action {
     Clean,
     Sleep,
     Medicine,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ActionOutcome {
+    pub applied: bool,
+    pub message: String,
+}
+
+impl ActionOutcome {
+    fn applied(message: impl Into<String>) -> Self {
+        Self {
+            applied: true,
+            message: message.into(),
+        }
+    }
+
+    fn rejected(message: impl Into<String>) -> Self {
+        Self {
+            applied: false,
+            message: message.into(),
+        }
+    }
 }
 
 impl Pet {
@@ -41,10 +63,19 @@ impl Pet {
             hygiene: 80,
             health: 100,
             sleeping: false,
-            last_action: 0,
+            last_action: now.saturating_sub(5),
             care_points: 0,
             died_at: None,
         }
+    }
+
+    pub fn sanitize(&mut self) {
+        self.fullness = self.fullness.clamp(0, 100);
+        self.happiness = self.happiness.clamp(0, 100);
+        self.energy = self.energy.clamp(0, 100);
+        self.hygiene = self.hygiene.clamp(0, 100);
+        self.health = self.health.clamp(0, 100);
+        self.care_points = self.care_points.max(0);
     }
 
     pub fn alive(&self) -> bool {
@@ -70,11 +101,12 @@ impl Pet {
     }
 
     pub fn bond_level(&self) -> i64 {
-        1 + self.care_points / 40
+        1 + self.care_points.max(0) / 40
     }
 
     pub fn progression(&self, now: i64) -> Progression {
         let age = self.age(now);
+        let care_points = self.care_points.max(0);
         let (start, end, next) = match age {
             0..3600 => (0, 3600, Some("Child")),
             3600..21600 => (3600, 21600, Some("Teen")),
@@ -95,13 +127,13 @@ impl Pet {
                 ((age - start) * 100 / (end - start)).clamp(0, 100)
             },
             bond_level: self.bond_level(),
-            bond_progress: self.care_points % 40,
-            care_points: self.care_points,
+            bond_progress: care_points % 40,
+            care_points,
             achievements: vec![
                 Achievement {
                     title: "First little care".into(),
                     description: "Share your first helpful care action.".into(),
-                    unlocked: self.care_points > 0,
+                    unlocked: care_points > 0,
                 },
                 Achievement {
                     title: "Good friends".into(),
@@ -140,8 +172,14 @@ impl Pet {
     /// One simulation step per ten real minutes. Keep partial steps across saves.
     /// Long absences simulate at most twelve hours, then resume at the present.
     pub fn advance(&mut self, now: i64) -> i64 {
-        if !self.alive() && self.died_at.is_none() {
-            self.died_at = Some(self.last_tick);
+        if !self.alive() {
+            if self.died_at.is_none() {
+                self.died_at = Some(self.last_tick);
+            }
+            return 0;
+        }
+        if now < self.last_action {
+            self.last_action = now.saturating_sub(5);
         }
         let elapsed = now.saturating_sub(self.last_tick).max(0);
         let steps = (elapsed / STEP_SECONDS).min(MAX_OFFLINE_STEPS);
@@ -149,25 +187,31 @@ impl Pet {
             if !self.alive() {
                 break;
             }
-            self.fullness = (self.fullness - if self.sleeping { 1 } else { 2 }).max(0);
-            self.happiness = (self.happiness - 1).max(0);
-            self.hygiene = (self.hygiene - 1).max(0);
+            self.fullness = self
+                .fullness
+                .saturating_sub(if self.sleeping { 1 } else { 2 })
+                .clamp(0, 100);
+            self.happiness = self.happiness.saturating_sub(1).clamp(0, 100);
+            self.hygiene = self.hygiene.saturating_sub(1).clamp(0, 100);
             self.energy = if self.sleeping {
-                (self.energy + 6).min(100)
+                self.energy.max(0).saturating_add(6).min(100)
             } else {
-                (self.energy - 1).max(0)
+                self.energy.saturating_sub(1).clamp(0, 100)
             };
             let damage = [self.fullness, self.hygiene, self.energy]
                 .iter()
-                .filter(|&&stat| stat == 0)
+                .filter(|&&stat| stat <= 0)
                 .count() as i64
                 * 3;
-            self.health = (self.health - damage).max(0);
+            self.health = self.health.saturating_sub(damage).clamp(0, 100);
             if !self.alive() {
-                self.died_at = Some(self.last_tick + (step + 1) * STEP_SECONDS);
+                self.died_at = Some(
+                    self.last_tick
+                        .saturating_add((step + 1).saturating_mul(STEP_SECONDS)),
+                );
             }
             if damage == 0 && self.fullness >= 60 && self.hygiene >= 60 {
-                self.health = (self.health + 1).min(100);
+                self.health = self.health.saturating_add(1).min(100);
             }
         }
         if steps > 0 {
@@ -176,66 +220,72 @@ impl Pet {
         steps
     }
 
-    pub fn act(&mut self, action: Action, now: i64) -> String {
+    pub fn act(&mut self, action: Action, now: i64) -> ActionOutcome {
         if !self.alive() {
-            return "Your buddy has passed away. You can hatch a new egg.".into();
+            return ActionOutcome::rejected("Your buddy has passed away. You can hatch a new egg.");
         }
         if matches!(action, Action::Sleep) {
             self.sleeping = !self.sleeping;
-            return if self.sleeping {
+            return ActionOutcome::applied(if self.sleeping {
                 "Tucked in. Sweet dreams!"
             } else {
                 "Good morning, little buddy!"
-            }
-            .into();
+            });
         }
         if self.sleeping {
-            return "Your buddy is asleep. Wake them before offering care.".into();
+            return ActionOutcome::rejected(
+                "Your buddy is asleep. Wake them before offering care.",
+            );
         }
-        if now.saturating_sub(self.last_action) < 5 {
-            return "Give your buddy a moment! Care actions have a 5-second cooldown.".into();
+        let since_last = now.saturating_sub(self.last_action);
+        if (0..5).contains(&since_last) {
+            return ActionOutcome::rejected(
+                "Give your buddy a moment! Care actions have a 5-second cooldown.",
+            );
         }
         let (message, points) = match action {
             Action::Feed => {
                 if self.fullness >= 100 {
-                    return "Already full! Save that snack for later.".into();
+                    return ActionOutcome::rejected("Already full! Save that snack for later.");
                 }
-                self.fullness = (self.fullness + 25).min(100);
-                self.hygiene = (self.hygiene - 3).max(0);
+                self.fullness = self.fullness.max(0).saturating_add(25).min(100);
+                self.hygiene = self.hygiene.saturating_sub(3).clamp(0, 100);
                 ("Yum! A little snack makes a big difference.", 4)
             }
             Action::Play => {
                 if self.happiness >= 100 {
-                    return "Already full of joy! Save the next game for later.".into();
+                    return ActionOutcome::rejected(
+                        "Already full of joy! Save the next game for later.",
+                    );
                 }
                 if self.energy < 15 {
-                    return "Too tired to play. A nap will help.".into();
+                    return ActionOutcome::rejected("Too tired to play. A nap will help.");
                 }
-                self.happiness = (self.happiness + 25).min(100);
-                self.energy -= 15;
-                self.fullness = (self.fullness - 5).max(0);
+                self.happiness = self.happiness.max(0).saturating_add(25).min(100);
+                self.energy = self.energy.saturating_sub(15).clamp(0, 100);
+                self.fullness = self.fullness.saturating_sub(5).clamp(0, 100);
                 ("You played catch together. Best friends forever!", 6)
             }
             Action::Clean => {
                 if self.hygiene >= 100 {
-                    return "Already squeaky clean! No bath needed yet.".into();
+                    return ActionOutcome::rejected("Already squeaky clean! No bath needed yet.");
                 }
                 self.hygiene = 100;
                 ("Splish splash! Squeaky clean.", 4)
             }
             Action::Medicine => {
                 if self.health >= 100 {
-                    return "Your buddy is healthy. No medicine needed.".into();
+                    return ActionOutcome::rejected("Your buddy is healthy. No medicine needed.");
                 }
-                self.health = (self.health + 25).min(100);
-                self.happiness = (self.happiness - 5).max(0);
+                self.health = self.health.max(0).saturating_add(25).min(100);
+                self.happiness = self.happiness.saturating_sub(5).clamp(0, 100);
                 ("A little medicine. Get well soon, buddy.", 4)
             }
             Action::Sleep => unreachable!(),
         };
         self.last_action = now;
-        self.care_points += points;
-        message.into()
+        self.care_points = self.care_points.max(0).saturating_add(points);
+        ActionOutcome::applied(message)
     }
 }
 
@@ -278,7 +328,9 @@ mod tests {
         p.advance(7000);
         assert_eq!(p.energy, 70);
         assert_eq!(p.fullness, 70);
-        assert!(p.act(Action::Feed, 7000).contains("asleep"));
+        let outcome = p.act(Action::Feed, 7000);
+        assert!(!outcome.applied);
+        assert!(outcome.message.contains("asleep"));
     }
     #[test]
     fn neglect_is_terminal_and_catchup_is_bounded() {
@@ -287,7 +339,8 @@ mod tests {
         assert_eq!(p.advance(1000 + 86400), 72);
         assert!(!p.alive());
         assert_eq!(p.last_tick, 87400);
-        p.act(Action::Medicine, 87410);
+        let med = p.act(Action::Medicine, 87410);
+        assert!(!med.applied);
         assert!(!p.alive());
         assert_eq!(p.advance(87410), 0);
         let death = p.died_at.unwrap();
@@ -296,11 +349,13 @@ mod tests {
     #[test]
     fn care_has_limits_and_cooldown() {
         let mut p = Pet::new("Mochi".into(), 1000);
-        p.act(Action::Feed, 1000);
+        assert!(p.act(Action::Feed, 1000).applied);
         assert_eq!(p.fullness, 100);
-        p.act(Action::Play, 1001);
+        let cooled = p.act(Action::Play, 1001);
+        assert!(!cooled.applied);
+        assert!(cooled.message.contains("cooldown"));
         assert_eq!(p.energy, 80);
-        p.act(Action::Play, 1005);
+        assert!(p.act(Action::Play, 1005).applied);
         assert_eq!(p.energy, 65);
         assert_eq!(p.happiness, 100);
     }
@@ -319,18 +374,18 @@ mod tests {
     #[test]
     fn only_helpful_care_earns_bond_points() {
         let mut p = Pet::new("Mochi".into(), 1000);
-        p.act(Action::Feed, 1000);
+        assert!(p.act(Action::Feed, 1000).applied);
         assert_eq!(p.care_points, 4);
-        p.act(Action::Feed, 1005);
-        p.act(Action::Medicine, 1010);
-        p.act(Action::Sleep, 1015);
-        p.act(Action::Sleep, 1016);
+        assert!(!p.act(Action::Feed, 1005).applied);
+        assert!(!p.act(Action::Medicine, 1010).applied);
+        assert!(p.act(Action::Sleep, 1015).applied);
+        assert!(p.act(Action::Sleep, 1016).applied);
         assert_eq!(p.care_points, 4);
         p.care_points = 36;
-        p.act(Action::Play, 1020);
+        assert!(p.act(Action::Play, 1020).applied);
         assert_eq!(p.bond_level(), 2);
         assert_eq!(p.progression(1020).bond_progress, 2);
-        p.act(Action::Play, 1025);
+        assert!(!p.act(Action::Play, 1025).applied);
         assert_eq!(p.care_points, 42, "Full happiness must not award points");
     }
 
@@ -353,5 +408,152 @@ mod tests {
         assert_eq!(memorial.stage, "Child");
         assert_eq!(memorial.seconds_until_growth, None);
         assert!(!memorial.achievements[2].unlocked);
+    }
+
+    #[test]
+    fn clean_medicine_and_tired_play_outcomes() {
+        let mut p = Pet::new("Mochi".into(), 1000);
+        p.hygiene = 40;
+        let clean = p.act(Action::Clean, 1000);
+        assert!(clean.applied);
+        assert_eq!(p.hygiene, 100);
+        assert_eq!(p.care_points, 4);
+        assert!(!p.act(Action::Clean, 1005).applied);
+        assert_eq!(p.care_points, 4);
+
+        p.health = 60;
+        p.happiness = 3;
+        let med = p.act(Action::Medicine, 1010);
+        assert!(med.applied);
+        assert_eq!(p.health, 85);
+        assert_eq!(p.happiness, 0);
+        assert_eq!(p.care_points, 8);
+        p.health = 90;
+        assert!(p.act(Action::Medicine, 1015).applied);
+        assert_eq!(p.health, 100);
+        assert!(!p.act(Action::Medicine, 1020).applied);
+
+        p.happiness = 50;
+        p.energy = 14;
+        let tired = p.act(Action::Play, 1025);
+        assert!(!tired.applied);
+        assert!(tired.message.contains("Too tired"));
+        assert_eq!(p.energy, 14);
+        assert_eq!(p.happiness, 50);
+    }
+
+    #[test]
+    fn health_recovery_and_stacked_multi_stat_damage() {
+        let mut p = Pet::new("Mochi".into(), 1000);
+        p.health = 80;
+        p.fullness = 70;
+        p.hygiene = 70;
+        assert_eq!(p.advance(1600), 1);
+        assert_eq!(p.health, 81);
+
+        // No recovery when fullness or hygiene is below 60.
+        p.fullness = 50;
+        assert_eq!(p.advance(2200), 1);
+        assert_eq!(p.health, 81);
+
+        // Stacked multi-stat damage: fullness, hygiene, and energy all depleted -> -9 health/step.
+        p.fullness = 0;
+        p.hygiene = 0;
+        p.energy = 0;
+        assert_eq!(p.advance(2800), 1);
+        assert_eq!(p.health, 72);
+    }
+
+    #[test]
+    fn all_mood_branches_follow_priority_order() {
+        let mut p = Pet::new("Mochi".into(), 1000);
+        assert_eq!(p.mood(), "Happy to see you!");
+
+        p.happiness = 29;
+        assert_eq!(p.mood(), "Lonely");
+
+        p.hygiene = 24;
+        assert_eq!(p.mood(), "Needs a bath");
+
+        p.energy = 24;
+        assert_eq!(p.mood(), "Sleepy");
+
+        p.fullness = 24;
+        assert_eq!(p.mood(), "Hungry");
+
+        p.health = 39;
+        assert_eq!(p.mood(), "Feeling poorly");
+
+        p.sleeping = true;
+        assert_eq!(p.mood(), "Dreaming");
+
+        p.health = 0;
+        assert_eq!(p.mood(), "Resting in the stars");
+    }
+
+    #[test]
+    fn backward_clock_skew_and_epoch_zero_do_not_lock_out_care() {
+        let mut epoch_pet = Pet::new("Mochi".into(), 0);
+        assert!(epoch_pet.act(Action::Feed, 0).applied);
+
+        let mut p = Pet::new("Mochi".into(), 5000);
+        assert!(p.act(Action::Feed, 5000).applied);
+        assert_eq!(p.last_action, 5000);
+
+        // Clock steps backward to 1000: care is not blocked and heals last_action.
+        let play = p.act(Action::Play, 1000);
+        assert!(play.applied);
+        assert_eq!(p.last_action, 1000);
+
+        // Backward clock skew during advance() also normalizes last_action for clients.
+        p.last_action = 9000;
+        p.advance(2000);
+        assert_eq!(p.last_action, 1995);
+    }
+
+    #[test]
+    fn dead_pet_stops_advancing_and_backfills_legacy_died_at() {
+        let mut dead = Pet::new("Mochi".into(), 1000);
+        dead.health = 0;
+        dead.last_tick = 2500;
+        dead.died_at = Some(2500);
+        assert_eq!(dead.advance(10000), 0);
+        assert_eq!(dead.last_tick, 2500);
+
+        // Legacy dead pet without died_at: age uses last_tick and advance backfills died_at without moving last_tick.
+        let mut legacy = Pet::new("Mochi".into(), 1000);
+        legacy.health = 0;
+        legacy.last_tick = 2500;
+        legacy.died_at = None;
+        assert_eq!(legacy.age(5000), 1500);
+        assert_eq!(legacy.advance(5000), 0);
+        assert_eq!(legacy.died_at, Some(2500));
+        assert_eq!(legacy.last_tick, 2500);
+    }
+
+    #[test]
+    fn negative_stats_and_care_points_are_clamped_safely() {
+        let mut p = Pet::new("Mochi".into(), 1000);
+        p.care_points = -50;
+        assert_eq!(p.bond_level(), 1);
+        let prog = p.progression(1000);
+        assert_eq!(prog.bond_progress, 0);
+        assert_eq!(prog.care_points, 0);
+        assert!(!prog.achievements[0].unlocked);
+
+        p.care_points = i64::MAX;
+        assert!(p.act(Action::Feed, 1000).applied);
+        assert_eq!(p.care_points, i64::MAX);
+
+        p.sleeping = true;
+        p.energy = -20;
+        p.fullness = -5;
+        p.hygiene = -5;
+        p.health = 50;
+        assert_eq!(p.advance(1600), 1);
+        assert_eq!(p.energy, 6);
+        assert_eq!(p.fullness, 0);
+        assert_eq!(p.hygiene, 0);
+        assert_eq!(p.health, 44);
     }
 }

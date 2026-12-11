@@ -2,12 +2,17 @@ services:
   tama-buddy:
     build: .
     ports:
-      - "${TAMA_BIND_IP:-0.0.0.0}:${TAMA_PORT:-3000}:3000"
+      - "${TAMA_BIND_IP:-127.0.0.1}:${TAMA_PORT:-3000}:3000"
     volumes:
       - pet-data:/data
+    tmpfs:
+      - /tmp
+    read_only: true
     restart: unless-stopped
     init: true
     stop_grace_period: 15s
+    pids_limit: 128
+    mem_limit: 256m
     security_opt:
       - no-new-privileges:true
     cap_drop:

@@ -28,12 +28,17 @@ cargo run --release -- --tui
 
 Running without a mode flag also opens the TUI.
 
-The backend listens on `0.0.0.0:3000` (all IPv4 interfaces) by default, so
-`cargo run -- --server` also serves your local network. On another device on
-the same network, open `http://HOST_IP:3000`, replacing `HOST_IP` with this
-computer's LAN IPv4 address (use `ipconfig` on Windows to find it). Allow the
-app through Windows Firewall on private networks if prompted. You can still
-open `http://127.0.0.1:3000` on the host itself.
+The backend listens on `127.0.0.1:3000` (localhost only) by default. To also
+serve your trusted local network, pass `--bind 0.0.0.0:3000`:
+
+```sh
+cargo run --release -- --server --bind 0.0.0.0:3000
+```
+
+On another device on the same network, open `http://HOST_IP:3000`, replacing
+`HOST_IP` with this computer's LAN IPv4 address (use `ipconfig` on Windows to
+find it). Allow the app through Windows Firewall on private networks if
+prompted. You can still open `http://127.0.0.1:3000` on the host itself.
 
 It owns the SQLite
 save and advances the simulation once per ten real minutes, checking every second.
@@ -48,8 +53,9 @@ SIGTERM; all accepted actions are already committed.
 
 The backend currently manages **one shared pet**, with no accounts or
 authentication. Everyone on the network who can reach it shares that pet.
-Use `--bind 127.0.0.1:3000` for access only from this computer. Access control
-and TLS would be needed before deploying it publicly.
+By default it binds to `127.0.0.1:3000` for access only from this computer;
+only bind `0.0.0.0:3000` on a trusted private network. Access control and TLS
+would be needed before deploying it publicly.
 
 Use a terminal at least **60 columns × 30 rows**. Enter a name on the nursery
 screen, or press Enter to call your buddy Mochi.
@@ -86,31 +92,37 @@ docker compose ps
 docker compose logs -f
 ```
 
-Open `http://HOST_IP:3000` from another device, replacing `HOST_IP` with the
-host's IP address or hostname. Allow inbound TCP port 3000 through the host's
-firewall from your trusted network. The container runs as a non-root user and
-stores the pet in the named Docker volume `pet-data`, which survives container
-restarts, rebuilds, and `docker compose down`.
+By default, Compose publishes port 3000 on `127.0.0.1` only (`http://127.0.0.1:3000`),
+which is safe for local access or placing behind a reverse proxy running on the
+host. The container runs with a read-only root filesystem, dropped capabilities,
+and a non-root user, storing the pet in the named Docker volume `pet-data`
+(which survives container restarts, rebuilds, and `docker compose down`).
 
-To choose a different host port:
+To expose the service on your trusted LAN or choose a different host port:
 
 ```sh
-TAMA_PORT=8080 docker compose up -d --build
+TAMA_BIND_IP=0.0.0.0 TAMA_PORT=8080 docker compose up -d --build
 ```
 
-For access only from the host (for example, behind a reverse proxy running on
-the host), use `TAMA_BIND_IP=127.0.0.1 docker compose up -d --build`. You can also
-put `TAMA_PORT` and `TAMA_BIND_IP` in a local `.env` file so Compose remembers
-them. The container always listens on port 3000 internally.
+Then open `http://HOST_IP:8080` from another device, replacing `HOST_IP` with
+the host's LAN IP address or hostname. You can also put `TAMA_PORT` and
+`TAMA_BIND_IP` in a local `.env` file so Compose remembers them. The container
+always listens on port 3000 internally.
+
+> **Firewall warning:** Publishing a port on `0.0.0.0` in Docker inserts
+> iptables forwarding rules that **bypass host firewalls such as UFW / `INPUT`
+> chains**, exposing the unauthenticated app directly to external networks on
+> internet-facing hosts. Keep `TAMA_BIND_IP=127.0.0.1` behind an authenticated
+> HTTPS reverse proxy, or bind only to a private LAN/VPN interface IP
+> (for example, `TAMA_BIND_IP=192.168.1.50`).
 
 To update, copy or pull the updated source and run `docker compose up -d --build`
 again. Stop it with `docker compose down`. **Do not add `--volumes` unless you
 intend to delete the pet save.** Run one backend instance per save.
 
 The app has no accounts or authentication: everyone who can reach it can care
-for the same pet. For internet hosting, put it behind a reverse proxy with HTTPS
-and authentication, and restrict direct access to port 3000. The setup above is
-intended for a trusted private network.
+for the same pet. For internet hosting, keep `TAMA_BIND_IP=127.0.0.1` and put
+it behind a reverse proxy with HTTPS and authentication.
 
 ### Without Docker
 
@@ -167,16 +179,20 @@ window in the project directory:
 
 ### Move an existing pet
 
-Stop the old backend before copying its SQLite save (see the save locations
-below). For native hosting, copy it to the path supplied to `--db`. For Docker,
-place the stopped backend's save at `./pet.sqlite3`, then import it before
-starting the service:
+Tama Buddy uses SQLite WAL mode (`pet.sqlite3-wal` and `pet.sqlite3-shm`).
+Stop the old backend cleanly (Ctrl+C, `SIGTERM`, or `docker compose stop`) so
+SQLite checkpoints its WAL into `pet.sqlite3` before copying (if the old
+backend crashed and a `-wal` file remains, checkpoint or copy it alongside the
+database). For native hosting, remove any existing destination `-wal`/`-shm`
+files and copy the database to the path supplied to `--db`. For Docker, place
+the cleanly stopped save at `./pet.sqlite3`, stop the destination service, and
+import it (removing any stale `-wal`/`-shm` files in `/data`):
 
 ```sh
 docker compose build
 docker compose run --rm --no-deps --user 0 --cap-add DAC_OVERRIDE --cap-add CHOWN --entrypoint sh \
   -v "$(pwd)/pet.sqlite3:/import/pet.sqlite3:ro" tama-buddy \
-  -c 'cp /import/pet.sqlite3 /data/pet.sqlite3 && chown 10001:10001 /data/pet.sqlite3'
+  -c 'rm -f /data/pet.sqlite3-wal /data/pet.sqlite3-shm && cp /import/pet.sqlite3 /data/pet.sqlite3 && chown 10001:10001 /data/pet.sqlite3'
 docker compose up -d
 ```
 
@@ -243,12 +259,15 @@ cargo run -- --server --db ./my-buddy.sqlite3 --bind 127.0.0.1:4000
 # In another terminal:
 cargo run -- --tui --url http://127.0.0.1:4000
 cargo run -- --status --url http://127.0.0.1:4000
+cargo run -- --health --url http://127.0.0.1:4000
 cargo run -- --help
 ```
 
-`--db` and `--bind` apply to `--server`; `--url` selects a backend for the TUI or
-`--status`. `--status` requires a running backend. The TUI reports connection
-failures and polls again while open; care requests are not automatically retried.
+`--db` and `--bind` apply to `--server`; `--url` selects a backend for the TUI,
+`--status`, or `--health`. `--status` and `--health` require a running backend;
+`--health` checks `GET /health` without touching SQLite (used by the Docker
+`HEALTHCHECK`). The TUI reports connection failures and polls again while open;
+care requests are not automatically retried.
 
 ## HTTP API
 
@@ -277,9 +296,35 @@ Pet responses have the same shape:
     "hygiene": 80,
     "health": 100,
     "sleeping": false,
-    "last_action": 0,
+    "last_action": 1799999995,
     "care_points": 0,
     "died_at": null
+  },
+  "progression": {
+    "stage": "Baby",
+    "next_stage": "Child",
+    "seconds_until_growth": 3600,
+    "growth_percent": 0,
+    "bond_level": 1,
+    "bond_progress": 0,
+    "care_points": 0,
+    "achievements": [
+      {
+        "title": "First little care",
+        "description": "Share your first helpful care action.",
+        "unlocked": false
+      },
+      {
+        "title": "Good friends",
+        "description": "Reach bond level 2 together.",
+        "unlocked": false
+      },
+      {
+        "title": "All grown up",
+        "description": "Raise your buddy to adulthood.",
+        "unlocked": false
+      }
+    ]
   },
   "events": ["Mochi hatched! A tiny friendship begins."],
   "message": "Mochi hatched! A tiny friendship begins.",
@@ -287,20 +332,22 @@ Pet responses have the same shape:
 }
 ```
 
-Responses also include `progression` (or `null` without a pet): `stage`,
-`next_stage`, `seconds_until_growth`, `growth_percent`, `bond_level`,
-`bond_progress` (out of 40), `care_points`, and an `achievements` array of
-`title`, `description`, and `unlocked` fields. `seconds_until_growth` is `null`
-for adults and pets that have died. `died_at` records the simulated time of death.
+`progression` is `null` without a pet; `seconds_until_growth` is `null` for
+adults and pets that have died. `died_at` records the simulated time of death.
+`POST /api/pet/actions` responses also include `"action_applied": true` or
+`false` indicating whether the care action took effect.
 
 `pet` is `null` before the first hatch; `message` may be `null`. Times are Unix
 seconds. `events` contains the newest five messages, newest first.
 
 Hatching returns HTTP 201, or 409 if a living pet already exists. Care before
-hatching returns 404. Invalid JSON or names return 400; invalid action values or
-missing fields return 422. Errors use `{"error":"description"}`. A valid care
-request returns 200 with an explanatory message even when gameplay prevents the
-action (for example, a cooldown or sleeping pet); inspect `message` and `pet`.
+hatching returns 404. Invalid JSON or names return 400; wrong HTTP methods
+return 405; bodies over 4 KiB return 413; missing `Content-Type: application/json`
+returns 415; invalid action values, unknown fields, or missing fields return 422.
+All HTTP errors return JSON `{"error":"description"}`. A valid care
+request returns 200 with `action_applied` and an explanatory message even when
+gameplay prevents the action (for example, a cooldown or sleeping pet); inspect
+`action_applied`, `message`, and `pet`.
 Cooldowns and all gameplay decisions are enforced by the backend.
 
 ```sh

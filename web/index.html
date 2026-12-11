@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f2">
+  <meta name="theme-color" content="#f6f7f0">
   <meta name="description" content="A little friend, a quieter moment. Care for your Tama Buddy.">
   <title>Tama Buddy · a little life to love</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/app.css">
-  <script src="/assets/app.js" defer></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19 4C8 3 3 7 5 14c7 4 14-1 14-10Z"/><path d="M4 21 15 10M9 16v-5"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19 5C10 5 5 9 6 16c7 2 13-3 13-11Z"/><path d="M5 20c3-4 7-8 11-11"/></symbol>
       <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 11h18c0 6-3 9-9 9s-9-3-9-9ZM8 4v3m4-4v4m4-3v3M6 21h12"/></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5 6c8 1 12 5 13 12M6 19C7 11 12 7 19 6"/></symbol>
       <symbol id="i-clean" viewBox="0 0 24 24"><path d="M13 3C10 7 6 11 6 15a6 6 0 0 0 12 0c0-4-3-8-5-12Z"/><path d="M9 15c0 2 1 3 3 3M3 4v4M1 6h4M20 6v4m-2-2h4"/></symbol>
@@ -25,120 +25,473 @@
   </svg>
   <div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Tama Buddy home"><span class="brand-icon"><svg><use href="#i-leaf"/></svg></span>tama buddy<span class="brand-period">.</span></a>
+      <a class="brand" href="./" aria-label="Tama Buddy home">
+        <span class="brand-icon">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="#4b6740"/>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="#6a875d" stroke-width="1.5" opacity=".55"/>
+            <path d="M32 22c0-5 1-8 3-10" fill="none" stroke="#c7df9b" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M32 16c1-6 7-8 11-6-1 5-6 8-11 6Z" fill="#c7df9b"/>
+            <path d="M32 17c-3-4-8-5-10-3 1 4 6 5 10 3Z" fill="#a8c77b"/>
+            <path d="M24 23q8-3 16 0l5-7q3-2 3 3v10c5 7 4 24-16 24S11 36 16 29V19q0-5 3-3Z" fill="#fffdf6"/>
+            <path d="m19 20 4 5-5 1.5Z" fill="#e6b6a2"/>
+            <path d="m45 20-4 5 5 1.5Z" fill="#e6b6a2"/>
+            <ellipse cx="32" cy="48.5" rx="10" ry="3.2" fill="#edf2e2"/>
+            <ellipse cx="24.5" cy="36" rx="2.7" ry="3.4" fill="#27362b"/>
+            <ellipse cx="39.5" cy="36" rx="2.7" ry="3.4" fill="#27362b"/>
+            <circle cx="25.5" cy="34.8" r="1" fill="#fffdf6"/>
+            <circle cx="40.5" cy="34.8" r="1" fill="#fffdf6"/>
+            <ellipse cx="18.8" cy="41.2" rx="3.7" ry="2.2" fill="#e29e89" opacity=".82"/>
+            <ellipse cx="45.2" cy="41.2" rx="3.7" ry="2.2" fill="#e29e89" opacity=".82"/>
+            <path d="M28.8 40q1.6 2.5 3.2.5 1.6 2 3.2-.5" fill="none" stroke="#27362b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">tama buddy<span class="brand-period">.</span></span>
+      </a>
       <span class="header-note">a little life to love</span>
       <span class="connection" id="connection" role="status" data-state="connecting"><span class="status-dot"></span><span id="connection-label">Connecting</span></span>
     </header>
 
     <main>
       <div class="intro">
-        <div><p class="eyebrow"><span></span> A SMALL MOMENT, JUST FOR YOU</p><h1>A happy little place.</h1><p class="intro-copy">Slow down. Say hello. Make your buddy’s day.</p></div>
-        <div class="today-note"><svg class="icon"><use href="#i-spark"/></svg><span>Little things.<br><strong>Lovely friendships.</strong></span></div>
+        <div class="intro-main">
+          <p class="eyebrow"><span></span> A SMALL MOMENT, JUST FOR YOU</p>
+          <h1>A happy little place.</h1>
+          <p class="intro-copy">Slow down. Say hello. Make your buddy’s day.</p>
+        </div>
+        <div class="today-note">
+          <span class="today-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>
+          <span>Little things.<br><strong>Lovely friendships.</strong></span>
+        </div>
       </div>
 
       <div class="dashboard">
         <section class="habitat-card" aria-labelledby="home-title">
-          <div class="card-heading"><h2 id="home-title">Your buddy’s home</h2><span class="small-tag" id="stage">A little world</span></div>
-          <div class="habitat" id="habitat" data-mood="loading" role="img" aria-label="Connecting to your buddy">
+          <div class="card-heading">
+            <h2 id="home-title">Your buddy’s home</h2>
+            <span class="small-tag" id="stage">A little world</span>
+          </div>
+          <div class="habitat" id="habitat" data-mood="loading">
             <span class="habitat-label"><span class="tiny-dot"></span> HOME, SWEET HOME</span>
-            <svg class="landscape" viewBox="0 0 600 330" fill="none" aria-hidden="true">
-              <circle cx="483" cy="71" r="28" fill="#eddca6"/>
-              <g stroke="#e0c779" stroke-width="2" stroke-linecap="round"><path d="M483 29v-6m0 96v-6m42-42h6m-96 0h6m72-30 5-5m-70 70 5-5m60 0 5 5m-70-70 5 5"/></g>
-              <path d="M65 90c0-14 20-20 29-8 4-23 37-25 44-3 18-5 30 15 16 23H77c-8 0-12-5-12-12Z" fill="#fcfdf7" opacity=".8"/>
-              <path d="M372 127c-1-11 15-16 22-7 6-17 28-15 32 1 14-2 22 11 13 17h-54c-8 0-13-4-13-11Z" fill="#fcfdf7" opacity=".6"/>
-              <path d="M0 285c122-59 230-13 331-11 120 2 191-40 269-10v66H0Z" fill="#dce6cf"/>
-              <path d="M0 310c120-21 186 8 294-3 126-13 200-16 306 0v23H0Z" fill="#d2dfc1"/>
-              <g stroke="#9ab282" stroke-width="2.5" stroke-linecap="round"><path d="m81 279-3-9m3 9 5-7m420 10-3-11m3 11 5-7M119 313l-3-7m3 7 4-6m319-1-3-9m3 9 5-7"/></g>
-              <g fill="#f6f1d4"><circle cx="134" cy="275" r="3"/><circle cx="465" cy="296" r="3"/><circle cx="52" cy="309" r="2"/></g>
-            </svg>
-            <div class="buddy-shadow"></div>
-            <div class="buddy-character" id="character">
-              <svg class="buddy" viewBox="0 0 240 240" aria-hidden="true">
-                <g class="cat-body" stroke="#435443" stroke-width="3.5" stroke-linejoin="round">
-                  <path d="M65 181c-24 10-35-8-23-21 4-4 9 0 7 5-3 8 8 7 15 2" fill="#b9cd91"/>
-                  <ellipse cx="85" cy="204" rx="22" ry="10" fill="#c8dca7"/>
-                  <ellipse cx="153" cy="204" rx="22" ry="10" fill="#c8dca7"/>
-                  <path d="M58 105 62 44c1-9 6-10 13-3l29 29c12-3 25-3 37 0l30-29c7-7 12-5 13 4l2 59c16 19 19 40 14 66-5 27-30 39-79 39-45 0-70-14-75-39-5-24-1-46 12-65Z" fill="#c8dca7"/>
-                  <path d="m71 58 19 23-21 9Z" fill="#dfb9a8" stroke="none"/><path d="m174 58-20 23 23 9Z" fill="#dfb9a8" stroke="none"/>
-                  <ellipse cx="122" cy="176" rx="36" ry="26" fill="#e3ebca" stroke="none"/>
-                  <path d="M64 157c-5 15-3 25 6 28m108-28c5 15 3 25-6 28" fill="none"/>
-                </g>
-                <g class="awake-eyes" fill="#435443"><ellipse cx="91" cy="118" rx="5" ry="7"/><ellipse cx="153" cy="118" rx="5" ry="7"/><circle cx="93" cy="116" r="1.5" fill="#fff"/><circle cx="155" cy="116" r="1.5" fill="#fff"/></g>
-                <g class="sleep-eyes" fill="none" stroke="#435443" stroke-width="3.5" stroke-linecap="round"><path d="M83 120q8 7 16 0m46 0q8 7 16 0"/></g>
-                <g class="dead-eyes" fill="none" stroke="#435443" stroke-width="3" stroke-linecap="round"><path d="m85 114 12 12m0-12-12 12m62-12 12 12m0-12-12 12"/></g>
-                <ellipse cx="75" cy="135" rx="12" ry="6" fill="#dcaaa1" opacity=".75"/><ellipse cx="169" cy="135" rx="12" ry="6" fill="#dcaaa1" opacity=".75"/>
-                <path d="m118 130 4 3 4-3m-4 3c0 9-10 10-11 3m11-3c0 9 10 10 11 3" stroke="#435443" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                <g class="sleep-z" fill="#65775b" font-family="Georgia,serif" font-weight="bold"><text x="192" y="64" font-size="21">z</text><text x="214" y="40" font-size="29">z</text></g>
-              </svg>
-              <svg class="care-effects" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-                <g class="care-prop feed-prop" stroke="#947249" stroke-width="3" stroke-linecap="round">
-                  <path d="M78 191h88c-3 23-18 30-44 30s-41-7-44-30Z" fill="#efce94"/>
-                  <path d="M87 190c0-13 17-18 25-10 6-17 30-14 34 1 9-2 15 3 14 9" fill="#b78050"/>
-                  <path class="snack-steam" d="M104 170q-7-7 0-14m18 14q-7-7 0-14m18 14q-7-7 0-14" opacity=".6"/>
-                </g>
-                <g class="care-prop play-prop" stroke="#a47b49" stroke-width="3">
-                  <circle cx="193" cy="193" r="22" fill="#efd29d"/>
-                  <path d="M173 185q23-3 31 24m-24 2q0-22 29-27"/>
-                </g>
-                <g class="care-prop clean-prop" stroke="#80aeb7" stroke-width="2.5" fill="#edfaff" fill-opacity=".8">
-                  <circle class="care-bubble bubble-one" cx="52" cy="153" r="13"/>
-                  <circle class="care-bubble bubble-two" cx="181" cy="128" r="18"/>
-                  <circle class="care-bubble bubble-three" cx="72" cy="78" r="9"/>
-                  <circle class="care-bubble bubble-four" cx="162" cy="62" r="11"/>
-                </g>
-                <g class="care-prop sleep-prop" stroke="#9382af" stroke-width="2.5" stroke-linecap="round">
-                  <path d="M54 50a19 19 0 0 1-22-24 20 20 0 1 0 22 24Z" fill="#d9cdeb"/>
-                  <path class="care-twinkle" d="M79 28v12m-6-6h12M181 76v10m-5-5h10"/>
-                </g>
-                <g class="care-prop medicine-prop" fill="#d49c96" stroke="#b57f79" stroke-width="2">
-                  <path class="care-heart heart-one" d="M43 110s-20-12-20-24c0-12 16-15 20-4 4-11 20-8 20 4 0 12-20 24-20 24Z"/>
-                  <path class="care-heart heart-two" d="M190 77s-16-10-16-20c0-10 13-12 16-3 3-9 16-7 16 3 0 10-16 20-16 20Z"/>
-                  <path d="M107 175h12v-12h10v12h12v10h-12v12h-10v-12h-12Z" fill="#fff5ec"/>
-                </g>
-              </svg>
+            <div class="habitat-art" id="habitat-art" role="img" aria-label="Connecting to your buddy">
+              <div class="room-stage" id="room-stage">
+                <svg class="room-bg" viewBox="0 0 540 300" fill="none" aria-hidden="true">
+                  <!-- Wall & floor -->
+                  <rect width="540" height="192" fill="#f5f2e6"/>
+                  <g stroke="#e7e1cf" stroke-width="1.5">
+                    <path d="M90 0v186M180 0v186M360 0v186M450 0v186"/>
+                  </g>
+                  <rect y="184" width="540" height="10" fill="#dcc69e"/>
+                  <path d="M0 184h540M0 194h540" stroke="#bfa477" stroke-width="1.5"/>
+                  <rect y="194" width="540" height="106" fill="#e2cfa9"/>
+                  <g stroke="#cfb78c" stroke-width="1.4">
+                    <path d="M0 220h540M0 248h540M0 276h540M110 194v26M290 220v28M430 194v26M170 248v28M370 248v28"/>
+                  </g>
+                  <!-- Top timber beam & trailing leaves -->
+                  <rect width="540" height="14" fill="#c7ab7d"/>
+                  <path d="M0 14h540" stroke="#a68a5e" stroke-width="1.5"/>
+                  <path d="M24 14c12 10 28 12 42 5M470 14c14 11 30 10 46 3" stroke="#6d8c59" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="42" cy="22" rx="6" ry="3.5" fill="#9eb880" transform="rotate(-18 42 22)"/>
+                  <ellipse cx="58" cy="21" rx="5.5" ry="3" fill="#b7cc94" transform="rotate(15 58 21)"/>
+                  <ellipse cx="488" cy="22" rx="6" ry="3.5" fill="#9eb880" transform="rotate(16 488 22)"/>
+                  <ellipse cx="504" cy="20" rx="5.5" ry="3" fill="#b7cc94" transform="rotate(-14 504 20)"/>
+
+                  <!-- Window -->
+                  <g class="room-window">
+                    <rect x="190" y="38" width="150" height="100" rx="10" fill="#e8f1ee" stroke="#9d835a" stroke-width="4"/>
+                    <g class="sky-day">
+                      <rect x="192" y="40" width="146" height="96" rx="8" fill="#eef6f2"/>
+                      <path d="M192 114c36-18 72-8 104-12 18-2 32-8 42-4v38H192Z" fill="#d3e2c3"/>
+                      <circle cx="308" cy="64" r="12" fill="#eed692"/>
+                      <path d="M308 46v-4m0 44v-4m18-18h4m-44 0h4m11-11 3-3m-26 26 3-3m20 0 3 3m-26-26 3 3" stroke="#dfc170" stroke-width="1.8" stroke-linecap="round"/>
+                      <path d="M214 70c0-6 9-9 14-4 3-10 18-11 22-1 8-2 14 7 7 11h-36c-4 0-7-2-7-6Z" fill="#fffefa" opacity=".88"/>
+                    </g>
+                    <g class="sky-night">
+                      <rect x="192" y="40" width="146" height="96" rx="8" fill="#324459"/>
+                      <path d="M192 114c36-16 72-8 104-12 18-2 32-8 42-4v38H192Z" fill="#2c3d46"/>
+                      <path d="M306 52a12 12 0 1 0 14 14 10 10 0 0 1-14-14Z" fill="#f3e2a9"/>
+                      <circle cx="220" cy="60" r="1.6" fill="#f9f2d2"/>
+                      <circle cx="246" cy="52" r="1.4" fill="#f9f2d2"/>
+                      <circle cx="272" cy="68" r="1.8" fill="#f9f2d2"/>
+                      <circle cx="232" cy="82" r="1.2" fill="#f9f2d2"/>
+                    </g>
+                    <path d="M265 40v96M192 88h146" stroke="#b3976b" stroke-width="3"/>
+                    <!-- Curtains -->
+                    <path d="M188 38h26c-4 28-14 48-26 62Z" fill="#c7d8b5" stroke="#8ea677" stroke-width="1.5"/>
+                    <path d="M342 38h-26c4 28 14 48 26 62Z" fill="#c7d8b5" stroke="#8ea677" stroke-width="1.5"/>
+                    <!-- Window sill & sprout -->
+                    <rect x="182" y="136" width="166" height="9" rx="4" fill="#c7ab7d" stroke="#9d835a" stroke-width="1.5"/>
+                    <path d="M222 136h18l-3-13h-12Z" fill="#c97d63" stroke="#995842" stroke-width="1.5"/>
+                    <path d="M231 123c0-7-2-11-6-13m6 13c2-6 5-10 9-11" stroke="#5b7a47" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Bath Corner / Wooden Wash Tub -->
+                  <g class="room-tub">
+                    <rect x="34" y="102" width="16" height="28" rx="4" fill="#efe6d3" stroke="#b7a78d" stroke-width="1.5"/>
+                    <circle cx="42" cy="99" r="3" fill="#9d835a"/>
+                    <ellipse cx="70" cy="208" rx="44" ry="10" fill="#bfa378" opacity=".45"/>
+                    <path d="M30 166h80l-7 38c-2 6-14 10-33 10s-31-4-33-10Z" fill="#cfa97e" stroke="#8e6f4c" stroke-width="2"/>
+                    <ellipse cx="70" cy="166" rx="40" ry="10" fill="#e6cca7" stroke="#8e6f4c" stroke-width="2"/>
+                    <ellipse cx="70" cy="167" rx="34" ry="7" fill="#bfe2e8"/>
+                    <circle cx="88" cy="164" r="5" fill="#f3d678" stroke="#b89438" stroke-width="1.2"/>
+                    <circle cx="92" cy="161" r="3" fill="#f3d678" stroke="#b89438" stroke-width="1.2"/>
+                  </g>
+
+                  <!-- Bedside Lamp & Cozy Bed -->
+                  <g class="room-bed">
+                    <circle class="lamp-glow" cx="48" cy="184" r="34" fill="#ffe7a3" opacity="0"/>
+                    <rect x="36" y="206" width="24" height="26" rx="3" fill="#c7ab7d" stroke="#8e724d" stroke-width="1.5"/>
+                    <path d="M48 206v-12" stroke="#7c6343" stroke-width="2.5"/>
+                    <path d="M37 194h22l-4-14h-14Z" fill="#f5e6bd" stroke="#b49a67" stroke-width="1.5"/>
+                    <!-- Bed base & pillow -->
+                    <ellipse cx="110" cy="260" rx="64" ry="11" fill="#b49567" opacity=".4"/>
+                    <rect x="52" y="220" width="116" height="38" rx="18" fill="#d9a58a" stroke="#996851" stroke-width="2"/>
+                    <rect x="60" y="226" width="100" height="26" rx="13" fill="#faf3e3"/>
+                    <ellipse cx="82" cy="236" rx="18" ry="11" fill="#fffdf8" stroke="#dcd3be" stroke-width="1.5"/>
+                  </g>
+
+                  <!-- Center Woven Play Rug & Resting Ball -->
+                  <g class="room-rug">
+                    <ellipse cx="274" cy="242" rx="84" ry="26" fill="#c8d8b4" stroke="#95ad7e" stroke-width="2"/>
+                    <ellipse cx="274" cy="242" rx="64" ry="18" fill="#e4edd5" stroke="#b4c79e" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    <g class="floor-toy">
+                      <ellipse cx="348" cy="252" rx="12" ry="4" fill="#9a835e" opacity=".3"/>
+                      <circle cx="348" cy="240" r="12" fill="#efd29d" stroke="#a47b49" stroke-width="2"/>
+                      <path d="M337 236q12-2 17 13m-13 1q0-12 16-15" stroke="#a47b49" stroke-width="1.8"/>
+                    </g>
+                  </g>
+
+                  <!-- Food & Water Bowl Station -->
+                  <g class="room-bowls">
+                    <rect x="400" y="222" width="104" height="36" rx="12" fill="#d8c39b" stroke="#b59b6d" stroke-width="1.5"/>
+                    <!-- Water dish -->
+                    <path d="M466 236h30l-3 12c-1 3-6 5-12 5s-11-2-12-5Z" fill="#9cc4cc" stroke="#5b8088" stroke-width="1.8"/>
+                    <ellipse cx="481" cy="236" rx="15" ry="4.5" fill="#d5eef2" stroke="#5b8088" stroke-width="1.5"/>
+                    <!-- Food bowl -->
+                    <path d="M408 235h46l-4 17c-2 5-9 7-19 7s-17-2-19-7Z" fill="#efce94" stroke="#947249" stroke-width="2"/>
+                    <ellipse cx="431" cy="235" rx="23" ry="6.5" fill="#d9b272" stroke="#947249" stroke-width="1.8"/>
+                    <g class="bowl-kibble">
+                      <path d="M415 235c0-8 10-11 16-6 4-8 16-7 17 2 5-1 7 2 6 4Z" fill="#b78050" stroke="#855a34" stroke-width="1.5"/>
+                    </g>
+                    <g class="bowl-steam" stroke="#947249" stroke-width="1.8" stroke-linecap="round">
+                      <path d="M422 220q-4-5 0-10m10 10q-4-5 0-10m10 10q-4-5 0-10"/>
+                    </g>
+                  </g>
+
+                  <!-- Care / Medicine Wall Shelf -->
+                  <g class="room-shelf">
+                    <rect x="404" y="114" width="96" height="8" rx="3" fill="#c7ab7d" stroke="#8e724d" stroke-width="1.5"/>
+                    <path d="M416 122v10M488 122v10" stroke="#8e724d" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- First-aid box -->
+                    <rect x="414" y="84" width="34" height="30" rx="5" fill="#fffdf6" stroke="#9b7b6c" stroke-width="1.8"/>
+                    <path d="M425 84v-4h12v4" stroke="#9b7b6c" stroke-width="1.8"/>
+                    <path d="M429 93h4v5h5v4h-5v5h-4v-5h-5v-4h5Z" fill="#c97d63"/>
+                    <!-- Tonic bottle -->
+                    <rect x="456" y="92" width="16" height="22" rx="4" fill="#d7ead9" stroke="#638767" stroke-width="1.6"/>
+                    <rect x="460" y="86" width="8" height="6" rx="1.5" fill="#c97d63" stroke="#8f5440" stroke-width="1.4"/>
+                    <!-- Tiny shelf plant -->
+                    <path d="M478 114h16l-2-11h-12Z" fill="#d8a384" stroke="#946247" stroke-width="1.4"/>
+                    <ellipse cx="486" cy="98" rx="6" ry="7" fill="#92b073"/>
+                  </g>
+
+                  <!-- Mess puffs (shown when hygiene < 25) -->
+                  <g class="room-mess" fill="#b5a284" opacity=".65">
+                    <circle cx="212" cy="252" r="4.5"/><circle cx="218" cy="250" r="3.5"/>
+                    <circle cx="322" cy="264" r="4"/><circle cx="328" cy="262" r="3"/>
+                    <circle cx="382" cy="238" r="3.5"/><circle cx="387" cy="236" r="2.5"/>
+                  </g>
+
+                  <!-- Nursery Egg Nest -->
+                  <g class="egg-nest">
+                    <ellipse cx="274" cy="246" rx="48" ry="14" fill="#e5d5ad" stroke="#a68a5e" stroke-width="2"/>
+                    <ellipse cx="274" cy="244" rx="38" ry="9" fill="#f7eed3"/>
+                  </g>
+
+                  <!-- Soft night overlay -->
+                  <rect class="night-tint" width="540" height="300" fill="#1e2c3a" opacity="0"/>
+                </svg>
+
+                <div class="buddy-mover" id="buddy-mover" data-spot="rug" data-facing="right">
+                  <div class="buddy-shadow"></div>
+                  <div class="buddy-character" id="character">
+                    <svg class="buddy" viewBox="0 0 240 240" aria-hidden="true">
+                      <path class="cat-tail" d="M65 181c-24 10-35-8-23-21 4-4 9 0 7 5-3 8 8 7 15 2" fill="#b7cc8e" stroke="#3f513f" stroke-width="3.5" stroke-linejoin="round"/>
+                      <g class="cat-body" stroke="#3f513f" stroke-width="3.5" stroke-linejoin="round">
+                        <ellipse cx="85" cy="204" rx="22" ry="10" fill="#c8dca7"/>
+                        <ellipse cx="153" cy="204" rx="22" ry="10" fill="#c8dca7"/>
+                        <path d="M58 105 62 44c1-9 6-10 13-3l29 29c12-3 25-3 37 0l30-29c7-7 12-5 13 4l2 59c16 19 19 40 14 66-5 27-30 39-79 39-45 0-70-14-75-39-5-24-1-46 12-65Z" fill="#c8dca7"/>
+                        <path d="m71 58 19 23-21 9Z" fill="#e1b9a6" stroke="none"/>
+                        <path d="m174 58-20 23 23 9Z" fill="#e1b9a6" stroke="none"/>
+                        <ellipse cx="122" cy="176" rx="36" ry="26" fill="#e5edcd" stroke="none"/>
+                        <path d="M64 157c-5 15-3 25 6 28m108-28c5 15 3 25-6 28" fill="none"/>
+                      </g>
+                      <g class="awake-eyes" fill="#3b4d3b">
+                        <ellipse cx="91" cy="118" rx="5" ry="7"/>
+                        <ellipse cx="153" cy="118" rx="5" ry="7"/>
+                        <circle cx="93" cy="116" r="1.6" fill="#fff"/>
+                        <circle cx="155" cy="116" r="1.6" fill="#fff"/>
+                      </g>
+                      <g class="happy-eyes" fill="none" stroke="#3b4d3b" stroke-width="3.5" stroke-linecap="round">
+                        <path d="M83 121q8-9 16 0m46 0q8-9 16 0"/>
+                      </g>
+                      <g class="droopy-eyes" fill="#3b4d3b">
+                        <path d="M83 116h16" stroke="#3b4d3b" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M145 116h16" stroke="#3b4d3b" stroke-width="3" stroke-linecap="round"/>
+                        <ellipse cx="91" cy="121" rx="4.5" ry="4"/>
+                        <ellipse cx="153" cy="121" rx="4.5" ry="4"/>
+                      </g>
+                      <g class="sleep-eyes" fill="none" stroke="#3b4d3b" stroke-width="3.5" stroke-linecap="round">
+                        <path d="M83 120q8 7 16 0m46 0q8 7 16 0"/>
+                      </g>
+                      <g class="dead-eyes" fill="none" stroke="#3b4d3b" stroke-width="3" stroke-linecap="round">
+                        <path d="m85 114 12 12m0-12-12 12m62-12 12 12m0-12-12 12"/>
+                      </g>
+                      <ellipse class="pet-blush" cx="75" cy="135" rx="12" ry="6" fill="#dfa597" opacity=".78"/>
+                      <ellipse class="pet-blush" cx="169" cy="135" rx="12" ry="6" fill="#dfa597" opacity=".78"/>
+                      <path class="mouth-normal" d="m118 130 4 3 4-3m-4 3c0 9-10 10-11 3m11-3c0 9 10 10 11 3" stroke="#3b4d3b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      <ellipse class="mouth-eat" cx="122" cy="138" rx="6" ry="5" fill="#c97d63" stroke="#3b4d3b" stroke-width="2.2"/>
+                      <path class="mouth-sad" d="m118 130 4 3 4-3m-12 10q8-5 16 0" stroke="#3b4d3b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                      <g class="sleep-z" fill="#e9f0da" font-family="Georgia,serif" font-weight="bold">
+                        <text x="192" y="64" font-size="21">z</text>
+                        <text x="214" y="40" font-size="29">z</text>
+                      </g>
+                    </svg>
+                    <svg class="care-effects" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+                      <g class="care-prop feed-prop" stroke="#947249" stroke-width="3" stroke-linecap="round">
+                        <circle class="care-bubble bubble-one" cx="162" cy="138" r="3.5" fill="#b78050" stroke="none"/>
+                        <circle class="care-bubble bubble-two" cx="176" cy="148" r="2.8" fill="#d9b272" stroke="none"/>
+                        <path class="snack-steam" d="M168 118q-5-6 0-12m14 14q-5-6 0-12" opacity=".75"/>
+                      </g>
+                      <g class="care-prop play-prop" stroke="#a47b49" stroke-width="3">
+                        <circle cx="193" cy="193" r="20" fill="#efd29d"/>
+                        <path d="M175 186q21-3 28 22m-21 2q0-20 26-25"/>
+                      </g>
+                      <g class="care-prop clean-prop" stroke="#80aeb7" stroke-width="2.5" fill="#edfaff" fill-opacity=".85">
+                        <circle class="care-bubble bubble-one" cx="52" cy="148" r="13"/>
+                        <circle class="care-bubble bubble-two" cx="182" cy="126" r="16"/>
+                        <circle class="care-bubble bubble-three" cx="76" cy="70" r="9"/>
+                        <circle class="care-bubble bubble-four" cx="162" cy="58" r="11"/>
+                        <path d="M98 48c0-10 12-14 19-8 5-10 21-8 23 3 9-2 14 7 8 13H99c-6 0-8-5-1-8Z" fill="#fffefa" stroke="#9ac4cd"/>
+                      </g>
+                      <g class="care-prop sleep-prop" stroke="#d9cdeb" stroke-width="2.5" stroke-linecap="round">
+                        <path class="care-twinkle" d="M72 34v12m-6-6h12M186 76v10m-5-5h10"/>
+                      </g>
+                      <g class="care-prop wake-prop" stroke="#e5c158" stroke-width="2.6" stroke-linecap="round">
+                        <path class="care-twinkle" d="M56 54v14m-7-7h14M188 58v12m-6-6h12M122 22v12m-6-6h12"/>
+                      </g>
+                      <g class="care-prop medicine-prop" fill="#d49c96" stroke="#b57f79" stroke-width="2">
+                        <path class="care-heart heart-one" d="M43 110s-20-12-20-24c0-12 16-15 20-4 4-11 20-8 20 4 0 12-20 24-20 24Z"/>
+                        <path class="care-heart heart-two" d="M190 77s-16-10-16-20c0-10 13-12 16-3 3-9 16-7 16 3 0 10-16 20-16 20Z"/>
+                        <path d="M107 175h12v-12h10v12h12v10h-12v12h-10v-12h-12Z" fill="#fff5ec"/>
+                      </g>
+                      <g class="care-prop pet-prop" fill="#e28c7d" stroke="#b56456" stroke-width="2">
+                        <path class="care-heart heart-one" d="M56 88s-15-9-15-18c0-9 12-11 15-3 3-8 15-6 15 3 0 9-15 18-15 18Z"/>
+                        <path class="care-heart heart-two" d="M184 82s-13-8-13-16c0-8 10-10 13-2 3-8 13-6 13 2 0 8-13 16-13 16Z"/>
+                        <path class="care-twinkle" d="M122 28v10m-5-5h10" stroke="#e5c158" stroke-width="2.5" stroke-linecap="round"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <button type="button" class="pet-hitbox" id="pet-hitbox" aria-label="Pet your buddy"></button>
+                  <span class="pet-bubble" id="pet-bubble" aria-live="polite" hidden></span>
+                </div>
+
+                <svg class="room-fg" viewBox="0 0 540 300" fill="none" aria-hidden="true">
+                  <!-- Tub front rim so buddy sits inside during clean -->
+                  <g class="tub-front">
+                    <path d="M30 166c0 6 18 10 40 10s40-4 40-10l-7 38c-2 6-14 10-33 10s-31-4-33-10Z" fill="#cfa97e" stroke="#8e6f4c" stroke-width="2"/>
+                    <path d="M34 185c10 4 23 6 36 6s26-2 36-6" stroke="#a68158" stroke-width="1.8"/>
+                  </g>
+                  <!-- Quilted blanket that pulls up when sleeping -->
+                  <g class="bed-blanket">
+                    <path d="M52 228c20-8 46-6 66-3 18 3 34 0 50 5v20c0 8-10 13-24 13H76c-14 0-24-5-24-13Z" fill="#c97d63" stroke="#95543e" stroke-width="2"/>
+                    <path d="M62 239c22-4 58-2 94 2" stroke="#e9b9a6" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+
+                <div class="room-hotspots" id="room-hotspots">
+                  <button type="button" class="room-hotspot hotspot-clean" data-room-action="clean" aria-label="Use bath tub to clean">
+                    <span class="hotspot-tag">Bath tub · Clean</span>
+                  </button>
+                  <button type="button" class="room-hotspot hotspot-sleep" data-room-action="sleep" aria-label="Use pet bed to sleep or wake">
+                    <span class="hotspot-tag" id="room-sleep-tag">Pet bed · Sleep</span>
+                  </button>
+                  <button type="button" class="room-hotspot hotspot-play" data-room-action="play" aria-label="Use toy ball to play">
+                    <span class="hotspot-tag">Toy ball · Play</span>
+                  </button>
+                  <button type="button" class="room-hotspot hotspot-feed" data-room-action="feed" aria-label="Use food bowl to feed">
+                    <span class="hotspot-tag">Food bowl · Feed</span>
+                  </button>
+                  <button type="button" class="room-hotspot hotspot-medicine" data-room-action="medicine" aria-label="Use care shelf for medicine">
+                    <span class="hotspot-tag">Care shelf · Medicine</span>
+                  </button>
+                </div>
+
+                <svg class="egg" viewBox="0 0 160 190" aria-hidden="true">
+                  <ellipse cx="80" cy="177" rx="46" ry="8" fill="#89a374" opacity=".28"/>
+                  <path d="M26 114C26 65 62 18 80 18s54 47 54 96c0 34-22 58-54 58s-54-24-54-58Z" fill="#fcf9ea" stroke="#5d6e4f" stroke-width="3"/>
+                  <path d="M46 66c6-16 15-29 24-36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+                  <path d="m28 113 18-9 15 13 20-14 18 14 18-13 15 9" stroke="#c3cca6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="60" cy="80" rx="7" ry="11" fill="#cddab4" transform="rotate(22 60 80)"/>
+                  <ellipse cx="101" cy="142" rx="10" ry="8" fill="#cddab4"/>
+                </svg>
+                <button type="button" class="egg-hitbox" id="egg-hitbox" aria-label="Tap the egg"></button>
+              </div>
             </div>
-            <svg class="egg" viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="176" rx="45" ry="7" fill="#a6b995" opacity=".3"/><path d="M24 115C24 65 62 16 80 16s56 49 56 99c0 35-23 59-56 59s-56-24-56-59Z" fill="#fcf9e8" stroke="#657454" stroke-width="3"/><path d="m26 114 19-9 15 13 21-14 19 14 18-13 17 10" stroke="#c6ceac" stroke-width="3" fill="none"/><ellipse cx="60" cy="80" rx="7" ry="11" fill="#d0dcb9" transform="rotate(22 60 80)"/><ellipse cx="101" cy="143" rx="10" ry="8" fill="#d0dcb9"/></svg>
             <span class="scene-caption" id="scene-caption">Something lovely is waiting.</span>
           </div>
-          <div class="buddy-details"><div><div class="name-line"><h3 id="pet-name">Finding your buddy…</h3><span class="life-stage" id="life-stage" hidden></span></div><p id="pet-description">A little friendship is just around the corner.</p></div><span class="mood-pill" id="mood" hidden></span></div>
-          <div class="growth-panel" id="growth-panel" hidden><div class="growth-label"><span id="growth-label">Growing together</span><span id="growth-time"></span></div><progress id="growth-progress" max="100" value="0" aria-label="Progress to the next growth stage"></progress><div class="growth-stages"><span>Baby</span><span>Child</span><span>Teen</span><span>Adult</span></div></div>
+          <div class="buddy-details">
+            <div>
+              <div class="name-line">
+                <h3 id="pet-name">Finding your buddy…</h3>
+                <span class="life-stage" id="life-stage" hidden></span>
+              </div>
+              <p id="pet-description">A little friendship is just around the corner.</p>
+            </div>
+            <span class="mood-pill" id="mood" hidden></span>
+          </div>
+          <div class="growth-panel" id="growth-panel" hidden>
+            <div class="growth-label">
+              <span id="growth-label">Growing together</span>
+              <span id="growth-time"></span>
+            </div>
+            <progress id="growth-progress" max="100" value="0" aria-label="Progress to the next growth stage"></progress>
+            <div class="growth-stages"><span>Baby</span><span>Child</span><span>Teen</span><span>Adult</span></div>
+          </div>
           <form id="hatch-form" class="hatch-form" hidden>
             <label for="pet-name-input">What should we call your buddy?</label>
-            <div class="input-row"><input id="pet-name-input" name="name" placeholder="Mochi" autocomplete="off" aria-describedby="name-hint"><button class="primary-button" type="submit" id="hatch-button">Hatch a buddy <svg class="icon"><use href="#i-arrow"/></svg></button></div>
-            <div class="form-bottom"><span id="name-hint">Up to 20 characters. Leave blank for Mochi.</span><button id="cancel-hatch" class="text-button" type="button" hidden>Go back</button></div>
+            <div class="input-row">
+              <input id="pet-name-input" name="name" placeholder="Mochi" autocomplete="off" aria-describedby="name-hint">
+              <button class="primary-button" type="submit" id="hatch-button">Hatch a buddy <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="form-bottom">
+              <span id="name-hint">Up to 20 characters. Leave blank for Mochi.</span>
+              <button id="cancel-hatch" class="text-button" type="button" hidden>Go back</button>
+            </div>
           </form>
-          <div class="farewell" id="farewell" hidden><p>A little life, always remembered. Ready for a new beginning?</p><button id="new-egg" class="primary-button" type="button">Welcome a new buddy <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          <div class="farewell" id="farewell" hidden>
+            <p>A little life, always remembered. Ready for a new beginning?</p>
+            <button id="new-egg" class="primary-button" type="button">Welcome a new buddy <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
         </section>
 
-        <section class="wellbeing-card" aria-labelledby="wellbeing-title"><div class="card-heading"><h2 id="wellbeing-title">A little check-in</h2><svg class="icon heading-icon"><use href="#i-leaf"/></svg></div><p class="section-copy">Little acts of care go a long way.</p>
-          <div id="stats" class="stats">
-            <div class="stat" data-stat="fullness"><div class="stat-icon food"><svg class="icon"><use href="#i-food"/></svg></div><div class="stat-content"><div class="stat-label"><label for="stat-fullness">Fullness</label><span id="value-fullness">—</span></div><progress id="stat-fullness" max="100" value="0"></progress></div></div>
-            <div class="stat" data-stat="happiness"><div class="stat-icon joy"><svg class="icon"><use href="#i-spark"/></svg></div><div class="stat-content"><div class="stat-label"><label for="stat-happiness">Happiness</label><span id="value-happiness">—</span></div><progress id="stat-happiness" max="100" value="0"></progress></div></div>
-            <div class="stat" data-stat="energy"><div class="stat-icon energy"><svg class="icon"><use href="#i-sleep"/></svg></div><div class="stat-content"><div class="stat-label"><label for="stat-energy">Energy</label><span id="value-energy">—</span></div><progress id="stat-energy" max="100" value="0"></progress></div></div>
-            <div class="stat" data-stat="hygiene"><div class="stat-icon clean"><svg class="icon"><use href="#i-clean"/></svg></div><div class="stat-content"><div class="stat-label"><label for="stat-hygiene">Hygiene</label><span id="value-hygiene">—</span></div><progress id="stat-hygiene" max="100" value="0"></progress></div></div>
-            <div class="stat" data-stat="health"><div class="stat-icon health"><svg class="icon"><use href="#i-health"/></svg></div><div class="stat-content"><div class="stat-label"><label for="stat-health">Health</label><span id="value-health">—</span></div><progress id="stat-health" max="100" value="0"></progress></div></div>
+        <section class="wellbeing-card" aria-labelledby="wellbeing-title">
+          <div class="card-heading">
+            <h2 id="wellbeing-title">A little check-in</h2>
+            <svg class="icon heading-icon" aria-hidden="true"><use href="#i-leaf"/></svg>
           </div>
-          <div class="care-tip"><svg class="icon"><use href="#i-leaf"/></svg><p id="care-tip">Your buddy’s wellbeing will appear here once you connect.</p></div>
-          <div class="bond-panel" id="bond-panel" hidden><div class="growth-label"><label for="bond-progress" id="bond-level">Bond level 1</label><span id="bond-points">0 / 40</span></div><progress id="bond-progress" max="40" value="0"></progress><p id="bond-description">Every helpful care action brings you closer.</p></div>
+          <p class="section-copy">Little acts of care go a long way.</p>
+          <div id="stats" class="stats">
+            <div class="stat" data-stat="fullness">
+              <div class="stat-icon food"><svg class="icon" aria-hidden="true"><use href="#i-food"/></svg></div>
+              <div class="stat-content">
+                <div class="stat-label"><label for="stat-fullness">Fullness</label><span id="value-fullness">—</span></div>
+                <progress id="stat-fullness" max="100" value="0"></progress>
+              </div>
+            </div>
+            <div class="stat" data-stat="happiness">
+              <div class="stat-icon joy"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></div>
+              <div class="stat-content">
+                <div class="stat-label"><label for="stat-happiness">Happiness</label><span id="value-happiness">—</span></div>
+                <progress id="stat-happiness" max="100" value="0"></progress>
+              </div>
+            </div>
+            <div class="stat" data-stat="energy">
+              <div class="stat-icon energy"><svg class="icon" aria-hidden="true"><use href="#i-sleep"/></svg></div>
+              <div class="stat-content">
+                <div class="stat-label"><label for="stat-energy">Energy</label><span id="value-energy">—</span></div>
+                <progress id="stat-energy" max="100" value="0"></progress>
+              </div>
+            </div>
+            <div class="stat" data-stat="hygiene">
+              <div class="stat-icon clean"><svg class="icon" aria-hidden="true"><use href="#i-clean"/></svg></div>
+              <div class="stat-content">
+                <div class="stat-label"><label for="stat-hygiene">Hygiene</label><span id="value-hygiene">—</span></div>
+                <progress id="stat-hygiene" max="100" value="0"></progress>
+              </div>
+            </div>
+            <div class="stat" data-stat="health">
+              <div class="stat-icon health"><svg class="icon" aria-hidden="true"><use href="#i-health"/></svg></div>
+              <div class="stat-content">
+                <div class="stat-label"><label for="stat-health">Health</label><span id="value-health">—</span></div>
+                <progress id="stat-health" max="100" value="0"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="care-tip">
+            <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
+            <p id="care-tip">Your buddy’s wellbeing will appear here once you connect.</p>
+          </div>
+          <div class="bond-panel" id="bond-panel" hidden>
+            <div class="growth-label">
+              <label for="bond-progress" id="bond-level">Bond level 1</label>
+              <span id="bond-points">0 / 40</span>
+            </div>
+            <progress id="bond-progress" max="40" value="0" aria-valuetext="0 out of 40 toward bond level 2"></progress>
+            <p id="bond-description">Every helpful care action brings you closer.</p>
+          </div>
         </section>
       </div>
 
-      <section class="care-section" aria-labelledby="care-title"><div class="section-heading"><h2 id="care-title">Make a little moment</h2><span id="care-note">A little love, one action at a time.</span></div>
-        <div class="actions" id="actions">
-          <button type="button" data-action="feed" disabled><span class="action-icon food"><svg class="icon"><use href="#i-food"/></svg></span><span class="action-label">Feed</span><span class="action-description">A happy tummy</span></button>
-          <button type="button" data-action="play" disabled><span class="action-icon joy"><svg class="icon"><use href="#i-play"/></svg></span><span class="action-label">Play</span><span class="action-description">A little fun</span></button>
-          <button type="button" data-action="clean" disabled><span class="action-icon clean"><svg class="icon"><use href="#i-clean"/></svg></span><span class="action-label">Clean</span><span class="action-description">Fresh &amp; fluffy</span></button>
-          <button type="button" data-action="sleep" disabled><span class="action-icon energy"><svg class="icon"><use href="#i-sleep"/></svg></span><span class="action-label" id="sleep-label">Sleep</span><span class="action-description" id="sleep-description">Sweet dreams</span></button>
-          <button type="button" data-action="medicine" disabled><span class="action-icon health"><svg class="icon"><use href="#i-health"/></svg></span><span class="action-label">Medicine</span><span class="action-description">Feel better</span></button>
+      <section class="care-section" aria-labelledby="care-title">
+        <div class="section-heading">
+          <h2 id="care-title">Make a little moment</h2>
+          <span id="care-note">A little love, one action at a time.</span>
         </div>
-        <div class="message-box" role="status" aria-live="polite"><svg class="icon"><use href="#i-spark"/></svg><p id="message">Getting your little world ready…</p><span class="message-decoration" aria-hidden="true">✧</span></div>
+        <div class="actions" id="actions">
+          <button type="button" data-action="feed" disabled>
+            <span class="action-icon food"><svg class="icon" aria-hidden="true"><use href="#i-food"/></svg></span>
+            <span class="action-label">Feed</span>
+            <span class="action-description">A happy tummy</span>
+          </button>
+          <button type="button" data-action="play" disabled>
+            <span class="action-icon joy"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
+            <span class="action-label">Play</span>
+            <span class="action-description">A little fun</span>
+          </button>
+          <button type="button" data-action="clean" disabled>
+            <span class="action-icon clean"><svg class="icon" aria-hidden="true"><use href="#i-clean"/></svg></span>
+            <span class="action-label">Clean</span>
+            <span class="action-description">Fresh &amp; fluffy</span>
+          </button>
+          <button type="button" data-action="sleep" disabled>
+            <span class="action-icon energy"><svg class="icon" aria-hidden="true"><use href="#i-sleep"/></svg></span>
+            <span class="action-label" id="sleep-label">Sleep</span>
+            <span class="action-description" id="sleep-description">Sweet dreams</span>
+          </button>
+          <button type="button" data-action="medicine" disabled>
+            <span class="action-icon health"><svg class="icon" aria-hidden="true"><use href="#i-health"/></svg></span>
+            <span class="action-label">Medicine</span>
+            <span class="action-description">Feel better</span>
+          </button>
+        </div>
+        <div class="message-box" role="status" aria-live="polite">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+          <p id="message">Getting your little world ready…</p>
+          <span class="message-decoration" aria-hidden="true">✧</span>
+        </div>
       </section>
 
-      <section class="achievements-section" id="achievements-section" aria-labelledby="achievements-title" hidden><div class="section-heading"><h2 id="achievements-title">Growing together</h2><span id="achievement-summary">Little milestones, lasting memories.</span></div><div class="achievement-grid" id="achievements"></div></section>
+      <section class="achievements-section" id="achievements-section" aria-labelledby="achievements-title" hidden>
+        <div class="section-heading">
+          <h2 id="achievements-title">Growing together</h2>
+          <span id="achievement-summary">Little milestones, lasting memories.</span>
+        </div>
+        <div class="achievement-grid" id="achievements"></div>
+      </section>
 
-      <section class="memories-section" aria-labelledby="memories-title"><div class="section-heading"><h2 id="memories-title">Little memories</h2><span>The moments that make a friendship.</span></div><ol id="memories" class="memories"><li class="empty-memory">Your story is just beginning.</li></ol></section>
+      <section class="memories-section" aria-labelledby="memories-title">
+        <div class="section-heading">
+          <h2 id="memories-title">Little memories</h2>
+          <span>The moments that make a friendship.</span>
+        </div>
+        <ol id="memories" class="memories"><li class="empty-memory">Your story is just beginning.</li></ol>
+      </section>
     </main>
-    <footer><span><svg class="icon"><use href="#i-leaf"/></svg> A little care makes a lovely life.</span><span id="save-note">Your little world, saved as you go.</span></footer>
+
+    <footer>
+      <span><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg> A little care makes a lovely life.</span>
+      <span id="save-note">Your little world, saved as you go.</span>
+    </footer>
   </div>
   <noscript><p class="noscript">Please enable JavaScript to connect to your buddy and use the care buttons.</p></noscript>
 </body>
